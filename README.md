@@ -3,9 +3,9 @@
 **In silico screening of bacterial strains for live biotherapeutic products (LBPs) using genome-scale metabolic models (GEMs).**
 
 `lbpscreen` is a Python package that screens AGORA2 reconstructions to shortlist
-candidate bacterial strains for a live biotherapeutic. It is **disease-agnostic**:
-the running example here is inflammatory bowel disease (IBD), but by swapping the
-evidence table and targets the same tools apply to any indication (e.g. Parkinson's).
+candidate bacterial strains for a live biotherapeutic applications to target gut-related
+diseases. Running example here is inflammatory bowel disease (IBD), but by swapping the
+evidence table and targets the same tools apply to any indication (e.g. Parkinson's Disease).
 
 ## What it does
 - **Acquire & load** AGORA2 models in any format (SBML, JSON, MATLAB), with ID harmonization.
