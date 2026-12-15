@@ -1,0 +1,31 @@
+rank,taxon,category,reason
+genus,Salmonella,pathogen,enteric pathogen
+genus,Shigella,pathogen,enteric pathogen
+genus,Vibrio,pathogen,enteric pathogen (cholera etc.)
+genus,Campylobacter,pathogen,enteric pathogen
+genus,Yersinia,pathogen,enteric / systemic pathogen
+genus,Listeria,pathogen,invasive foodborne pathogen
+genus,Clostridioides,pathogen,C. difficile colitis
+genus,Brucella,pathogen,zoonotic systemic pathogen
+genus,Bordetella,pathogen,respiratory pathogen
+genus,Legionella,pathogen,respiratory pathogen
+genus,Francisella,pathogen,tularemia agent
+genus,Coxiella,pathogen,Q fever agent
+genus,Rickettsia,pathogen,obligate intracellular pathogen
+genus,Helicobacter,pathogen,gastric pathogen
+genus,Treponema,pathogen,spirochete pathogen
+genus,Borrelia,pathogen,spirochete pathogen
+genus,Leptospira,pathogen,spirochete pathogen
+species,Staphylococcus aureus,pathogen,invasive / toxigenic
+species,Streptococcus pyogenes,pathogen,group A strep
+species,Streptococcus pneumoniae,pathogen,pneumococcus
+species,Streptococcus agalactiae,pathogen,group B strep
+species,Klebsiella pneumoniae,pathobiont,opportunistic / AMR
+species,Pseudomonas aeruginosa,pathobiont,opportunistic / AMR
+species,Acinetobacter baumannii,pathobiont,opportunistic / AMR
+species,Clostridium perfringens,pathogen,toxigenic
+species,Clostridium botulinum,pathogen,botulinum toxin
+species,Clostridium tetani,pathogen,tetanus toxin
+species,Enterococcus faecalis,pathobiont,opportunistic / AMR reservoir
+species,Enterococcus faecium,pathobiont,opportunistic / AMR reservoir
+species,Bacteroides fragilis,pathobiont,enterotoxigenic strains (ETBF)

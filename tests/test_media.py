@@ -80,3 +80,13 @@ def test_growth_on_diets():
 def test_diet_coverage_empty_diet_no_crash():
     cov = lbp.diet_coverage({"gut": gut_model()}, {})    # the zero-division fix
     assert cov.loc["gut", "coverage_pct"] == 0.0
+
+
+def test_load_diets(tmp_path):
+    (tmp_path / "dietA.csv").write_text(
+        "Flux in mmol/(human*day),Exchange reaction\n10,EX_glc_D[e]\n")
+    (tmp_path / "dietB.csv").write_text(
+        "Flux in mmol/(human*day),Exchange reaction\n5,EX_fru[e]\n")
+    diets = lbp.load_diets(tmp_path)
+    assert set(diets) == {"dietA", "dietB"}
+    assert diets["dietA"]["EX_glc_D_e_"] == 10

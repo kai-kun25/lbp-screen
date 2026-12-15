@@ -6,9 +6,21 @@ Author: Francis John Raymundo
 
 import pandas as pd
 
-__all__ = ['vmh_to_cobra', 'load_diet', 'apply_medium', 'diet_coverage', 'anaerobic', 'apply_diet', 'diet_report',
-           'essential_diet_components', 'growth_on_diets']
+from pathlib import Path
+from .analysis import _grows
 
+__all__ = ['vmh_to_cobra', 'load_diet', 'load_diets', 'apply_medium', 'diet_coverage', 'anaerobic', 'apply_diet',
+           'diet_report', 'essential_diet_components', 'growth_on_diets', 'apply_gut_medium']
+
+OXYGEN_EXCHANGES = ("EX_o2_e_", "EX_o2(e)")
+
+ESSENTIAL_NUTRIENTS = {                       # exchange ID -> uptake lower bound
+    "EX_h2o_e_": -1000, "EX_h_e_": -1000, "EX_pi_e_": -10, "EX_nh4_e_": -10,
+    "EX_so4_e_": -1.0, "EX_cobalt2_e_": -1.0,          # the two that were essential
+    "EX_ca2_e_": -1.0, "EX_cl_e_": -1.0, "EX_k_e_": -1.0, "EX_mg2_e_": -1.0,
+    "EX_fe2_e_": -1.0, "EX_fe3_e_": -1.0, "EX_mn2_e_": -1.0, "EX_zn2_e_": -1.0,
+    "EX_cu2_e_": -1.0, "EX_mobd_e_": -1.0,
+}
 
 def vmh_to_cobra(ex_id):
     """VMH 'EX_glc_D[e]' -> AGORA2/COBRApy 'EX_glc_D_e_'.
@@ -45,6 +57,17 @@ def load_diet(path, flux_col="Flux in mmol/(human*day)",
             continue
         diet[ex] = val * scale
     return diet
+
+
+def load_diets(diet_dir, **kwargs):
+    """Load every *.csv in a folder into a dictionary {diet_name: diet_dict}.
+    diet_name - file name without .csv
+    kwargs - lets load_diets accept any number of named arguments and collects
+    them into a dictionary."""
+    diets = {}
+    for path in sorted(Path(diet_dir).glob("*.csv")):    # .glob finds matching
+        diets[path.stem] = load_diet(path, **kwargs)     # .stem = name without extension
+    return diets
 
 
 def apply_medium(model, composition, close_others=True):
@@ -84,7 +107,6 @@ def diet_coverage(models, diet):
         })
     return pd.DataFrame(rows).set_index("strain")
 
-OXYGEN_EXCHANGES = ("EX_o2_e_", "EX_o2(e)")
 
 def anaerobic(model):
     """Closes oxygen uptake in the model, since the colon lumen is anaerobic. It returns 
@@ -95,6 +117,7 @@ def anaerobic(model):
             model.reactions.get_by_id(ex_id).lower_bound = 0
             closed.append(ex_id)
         return closed
+
 
 def apply_diet(model, diet, scale=1.0, aerobic=False, o2_uptake=10.0):
     """Set the model's medium using the diet applied. Returns the diet items
@@ -124,7 +147,6 @@ def diet_report(model, diet, scale=1.0, aerobic=False):
     and is ESSENTIAL (removing the metabolite stop growth). Essential exchange
     metabolites uptake by the cell are the nutrients that actually drive the strain's
     growth"""
-    from .analysis import _grows
     with model:
         apply_diet(model, diet, scale=scale, aerobic=aerobic)
         base = model.slim_optimize()
@@ -146,10 +168,12 @@ def diet_report(model, diet, scale=1.0, aerobic=False):
     out.attrs["growth_on_diet"] = base
     return out.sort_values(["in_model", "essential"], ascending=False)
 
+
 def essential_diet_components(model, diet, scale=1.0, aerobic=False):
     """List of diet items whose removal stops growth."""
     report = diet_report(model, diet, scale=scale, aerobic=aerobic)
     return report[report["essential"]]["exchange"].tolist()
+
 
 def growth_on_diets(models, diets, scale=1.0, aerobic=False):
     """Growth of every model on every diet. Each model is restored to its default
@@ -165,3 +189,24 @@ def growth_on_diets(models, diets, scale=1.0, aerobic=False):
                 col[label] = model.slim_optimize()
         table[diet_name] = col
     return pd.DataFrame(table)
+
+def apply_gut_medium(model, diet, supplement=ESSENTIAL_NUTRIENTS, anaerobic=True):
+    """Constrain a model to a VMH diet plus an essential-nutrient supplement.
+
+    Closes all uptakes, opens the diet items, adds the supplement, and
+    (by default) blocks oxygen. Returns the diet items not in the model.
+    Modifies the model in place -- call inside `with model:` to undo it."""
+    ids = set(r.id for r in model.reactions)
+    for ex in model.exchanges:
+        ex.lower_bound = 0.0                             # close every uptake
+    missing = [rid for rid in diet if rid not in ids]    # diet items this model lacks
+    for rid, flux in diet.items():
+        if rid in ids:
+            model.reactions.get_by_id(rid).lower_bound = -abs(flux)   # open diet uptake
+    if supplement:
+        for rid, lb in supplement.items():
+            if rid in ids:
+                model.reactions.get_by_id(rid).lower_bound = lb       # open supplement uptake
+    if anaerobic and "EX_o2_e_" in ids:
+        model.reactions.get_by_id("EX_o2_e_").lower_bound = 0.0       # colon is anaerobic
+    return missing

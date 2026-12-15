@@ -1,0 +1,19 @@
+disease,Genus,association,evidence_strength,functional_role,key_reference
+IBD,Faecalibacterium,depleted,strong,butyrate producer / anti-inflammatory,Sokol 2008 PNAS
+IBD,Roseburia,depleted,strong,butyrate producer,Machiels 2014 Gut
+IBD,Agathobacter,depleted,strong,butyrate producer,Lloyd-Price 2019 Nature
+IBD,Eubacterium,depleted,moderate,butyrate producer,Lloyd-Price 2019 Nature
+IBD,Anaerobutyricum,depleted,moderate,butyrate producer,Lloyd-Price 2019 Nature
+IBD,Butyricicoccus,depleted,moderate,butyrate producer,Eeckhaut 2013 Gut
+IBD,Coprococcus,depleted,moderate,butyrate producer,Lloyd-Price 2019 Nature
+IBD,Blautia,depleted,moderate,SCFA / colonisation resistance,Lloyd-Price 2019 Nature
+IBD,Bifidobacterium,depleted,moderate,lactate-acetate / anti-inflammatory,Gevers 2014 Cell Host Microbe
+IBD,Akkermansia,depleted,moderate,mucin turnover / barrier,Derrien 2017 Front Microbiol
+IBD,Bacteroides,mixed,moderate,polysaccharide degradation,Lloyd-Price 2019 Nature
+IBD,Lactobacillus,mixed,weak,probiotic / lactate,Lloyd-Price 2019 Nature
+IBD,Escherichia,enriched,strong,AIEC pathobiont / pro-inflammatory,Darfeuille-Michaud 2004 Gastroenterology
+IBD,Ruminococcus,enriched,moderate,mucolytic / pro-inflammatory,Hall 2017 Genome Med
+IBD,Enterococcus,enriched,moderate,pathobiont,Lloyd-Price 2019 Nature
+IBD,Fusobacterium,enriched,moderate,pro-inflammatory,Gevers 2014 Cell Host Microbe
+IBD,Klebsiella,enriched,moderate,pathobiont,Atarashi 2017 Science
+IBD,Clostridioides,enriched,strong,enteric pathogen,standard microbiology
