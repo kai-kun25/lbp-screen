@@ -19,7 +19,7 @@ evidence table and targets the same tools apply to any indication (e.g. Parkinso
 ```bash
 conda create -n gemlbp python=3.11 cobra pandas -c conda-forge
 conda activate gemlbp
-pip install -e ".[dev]"
+pip install lbpscreen
 ```
 
 ## Quickstart
