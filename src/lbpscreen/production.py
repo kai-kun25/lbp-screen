@@ -1,10 +1,5 @@
 """
-lbpscreen.production - single-strain functional screening (Week 4).
-
-Can each strain MAKE the metabolites that matter for the target disease?
-For an IBD live biotherapeutic the key products are the anti-inflammatory
-short-chain fatty acids (SCFAs), above all butyrate. Disease-agnostic:
-you pass whichever target exchanges you care about.
+lbpscreen.production - single-strain functional screening
 
 Author: Francis John Raymundo
 """
@@ -20,26 +15,25 @@ SCFA_TARGETS = {"butyrate": "EX_but_e_", "acetate": "EX_ac_e_",
 
 
 def _grows(v):
-    """True if an optimisation value is a real, positive number."""
     return v is not None and v > 1e-6 and v == v        # v == v is False only for NaN
 
 
 def can_produce(model, exchange_id, growth_fraction=0.1):
-    """Max flux out of `exchange_id` while the strain still grows.
+    """Maximizes the flux out of `exchange_id` while the strain still grows.
 
     Holds growth at >= growth_fraction * max, then maximises the product.
     Returns the flux (0.0 if none, NaN if the strain has no such exchange)."""
-    with model:                                          # changes undone afterwards
+    with model:
         if exchange_id not in model.reactions:
-            return float("nan")                          # strain can't exchange this at all
-        gmax = model.slim_optimize()                     # best growth on current medium
+            return float("nan")
+        gmax = model.slim_optimize()
         if not _grows(gmax):
-            return 0.0                                   # if it can't grow, it can't produce
-        bio = list(linear_reaction_coefficients(model))[0]   # the biomass reaction
-        bio.lower_bound = growth_fraction * gmax         # force it to keep growing a bit
-        model.objective = exchange_id                    # new goal: make the product
+            return 0.0
+        bio = list(linear_reaction_coefficients(model))[0]
+        bio.lower_bound = growth_fraction * gmax
+        model.objective = exchange_id
         model.objective_direction = "max"
-        v = model.slim_optimize()                        # most it can secrete
+        v = model.slim_optimize()
     return round(v, 4) if _grows(v) else 0.0
 
 

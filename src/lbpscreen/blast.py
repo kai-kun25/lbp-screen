@@ -17,15 +17,7 @@ BLAST_COLUMNS = [
 
 
 def read_blast(path, columns=None):
-    """Read tabular BLAST output into a DataFrame.
-
-    Assumes the extended format:
-      -outfmt "6 qseqid sseqid pident length mismatch gapopen
-               qstart qend sstart send evalue bitscore qlen slen qcovs"
-
-    Plain -outfmt 6 lacks qlen, slen and qcovs, so coverage cannot be
-    computed from it.
-    """
+    """Read tabular BLAST output into a DataFrame."""
     cols = columns or BLAST_COLUMNS
     df = pd.read_csv(path, sep="\t", header=None, names=cols)
 
@@ -40,17 +32,7 @@ def read_blast(path, columns=None):
 
 def filter_hits(df, min_pident=30.0, min_qcov=70.0, max_evalue=1e-20,
                 min_bitscore=50.0, coverage_col="qcovs"):
-    """Apply threshold criteria and label each hit.
-
-    All four criteria must pass. Identity alone is unreliable: a
-    12-residue chance alignment reached 50 percent identity in the
-    Day 9 calibration, while genuine homologues ranged from 58 to 99
-    percent. Coverage is what separates signal from noise.
-
-    Returns the frame with a boolean 'passes' column and a 'failed'
-    column naming which criteria failed. Failures are kept rather
-    than dropped, so the filtering is auditable.
-    """
+    """Apply threshold criteria and label each hit."""
     checks = {
         "evalue":   df["evalue"]     <= max_evalue,
         "coverage": df[coverage_col] >= min_qcov,

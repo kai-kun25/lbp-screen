@@ -1,10 +1,5 @@
 """
-lbpscreen.quality - model quality control (Week 3).
-
-Basic GEM sanity checks before a model is trusted: size, growth, and
-how many internal reactions violate mass/charge balance. AGORA2 models
-carry some known imbalances (generic 'R'-group reactions), so a high
-but <100% balanced fraction is normal.
+lbpscreen.quality - model quality control
 
 Author: Francis John Raymundo
 """
@@ -15,7 +10,7 @@ __all__ = ["mass_charge_balance", "quality_report"]
 
 
 def mass_charge_balance(model):
-    """Internal reactions whose atoms/charge don't balance (a DataFrame)."""
+    """Returns the internal reaction with unbalanced mass and charge"""
     boundary = set(r.id for r in model.boundary)         # exchanges/sinks are meant to be open
     bad = []
     for r in model.reactions:
@@ -28,7 +23,7 @@ def mass_charge_balance(model):
 
 
 def quality_report(models):
-    """One row per model: size, growth, and % of reactions mass/charge balanced."""
+    """Provide the summary about the size and quality of each model"""
     rows = []
     for name, m in models.items():
         n_unbalanced = len(mass_charge_balance(m))

@@ -2,7 +2,7 @@
 lbpscreen.evidence - disease-agnostic candidate scoring.
 
 Supply an evidence table (which genera are depleted or enriched in a disease),
-and a set of weights. The same functions then score and rank candidates for any
+and a set of weights. Functions then score and rank candidates for any
 indication.
 
 Author: Francis John Raymundo

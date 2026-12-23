@@ -1,10 +1,6 @@
 """
 lbpscreen.shortlist - choosing candidate strains from AGORA2 metadata.
 
-AGORA2 ships a reconstruction info file: one row per strain , with taxonomy,
-oxygen requirement, Gram stain, and more. This module filters that table down
-to candidate live-biotherapeutic strains.
-
 Author: Francis John Raymundo
 """
 
@@ -22,12 +18,9 @@ NAME_COLUMNS = ("MicrobeID", "Species", "Strain", "Organism")
 
 def agora2_metadata():
     """
-    The full AGORA2 reconstruction info file, bundled with the package.
-
-    Read from inside the installed package with importlib.resources, so it works wherever
-    lbpscreen is installed, with no file on the user's disk. It returns one row per AGORA2
-    strain (~7,302), 42 columns. The 'MicrobeID' column is the AGORA2 model filename, used
-    to fetch models.
+    The full AGORA2 reconstruction info file, bundled with the package. It returns a table consisting of
+    information about each strain per row. Table size is 7,302 rows (models) x 42 columns.
+    The 'MicrobeID' column is the AGORA2 model filename, used to fetch models.
     """
     data_file = resources.files("lbpscreen").joinpath("data", BUNDLED_METADATA)
     with resources.as_file(data_file) as path:

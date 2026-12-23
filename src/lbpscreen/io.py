@@ -16,7 +16,7 @@ __all__ = ["SUPPORTED_FORMATS", "detect_format", "sbml_safe_id",
            "harmonize_ids", "read_model", "load_models",
            "model_summary", "sbml_gene_labels", "load_gene_labels"]
 
-# File ending -> format name. Longer endings first so ".xml.gz" wins over ".gz".
+
 SUPPORTED_FORMATS = {
     ".xml.gz": "sbml_gz",
     ".sbml.gz": "sbml_gz",
@@ -28,9 +28,18 @@ SUPPORTED_FORMATS = {
     ".yaml": "yaml",
 }
 
+def _strip_ending(filename):
+    """Removes the file extension, remaining string becomes the file name.
+    Example: X_AGORA2_v2.01.xml" -> "X_AGORA2_v2.01
+    """
+    lower = filename.lower()
+    for ending in SUPPORTED_FORMATS:
+        if lower.endswith(ending):
+            return filename[: -len(ending)]
+    raise ValueError(f"Unrecognised model file {filename!r}")
 
 def detect_format(path):
-    """Return the format name for a model file, judged by its ending."""
+    """Detects the file extension and return the format name for a model file"""
     name = Path(path).name.lower()
     for ending, fmt in SUPPORTED_FORMATS.items():
         if name.endswith(ending):
@@ -40,25 +49,10 @@ def detect_format(path):
         f"Supported endings: {', '.join(SUPPORTED_FORMATS)}"
     )
 
-
-def _strip_ending(filename):
-    """File name without its model-format ending.
-
-    "X_AGORA2_v2.01.xml" -> "X_AGORA2_v2.01". Only the matched ending is
-    removed, so dots inside the name (version numbers) survive.
-    """
-    lower = filename.lower()
-    for ending in SUPPORTED_FORMATS:
-        if lower.endswith(ending):
-            return filename[: -len(ending)]
-    raise ValueError(f"Unrecognised model file {filename!r}")
-
-
 def sbml_safe_id(identifier):
     """Spell an identifier the way an AGORA2 SBML file does.
 
-    SBML identifiers may contain only letters, digits and underscores,
-    so every other character becomes "_":
+    SBML identifiers may contain only letters, digits and underscores:
         EX_glc_D[e]      -> EX_glc_D_e_
         DM_dhptd(c)      -> DM_dhptd_c_
         316435.3.115.peg -> 316435_3_115_peg
@@ -67,10 +61,10 @@ def sbml_safe_id(identifier):
 
 
 def harmonize_ids(model):
-    """Rename reactions, metabolites and genes to SBML-style ids, in place.
+    """Rename reactions, metabolites and genes to SBML-formatted IDs.
 
     This lets a JSON or MATLAB model be used with code (diets, tests)
-    written for the SBML spelling. The original id of every renamed
+    written for SBML format. The original id of every renamed
     object is kept in obj.notes["original_id"], so nothing is lost.
     Returns the number of objects renamed.
     """
@@ -109,11 +103,10 @@ def read_model(path, quiet=True, harmonize=True):
     """Read ONE model file, whatever its format, into a cobra.Model.
 
     SBML is the reference format for this package. JSON and MATLAB
-    files spell some ids differently (EX_glc_D[e] vs EX_glc_D_e_;
-    WP_1.1 vs WP_1_1; checked on Day 2). With harmonize=True (default)
-    they are renamed to the SBML spelling, so every format gives the
-    same ids. For SBML, the original gene names are attached to
-    gene.notes["original_id"].
+    files spell some IDs differently (EX_glc_D[e] vs EX_glc_D_e_;
+    WP_1.1 vs WP_1_1). When harmonize=True (default),
+    they are renamed to an SBML format for harmonization. For SBML,
+    the original gene names are attached to gene.notes["original_id"].
     """
     path = Path(path)
     if not path.exists():
@@ -143,8 +136,6 @@ def read_model(path, quiet=True, harmonize=True):
             model = cobra.io.load_yaml_model(str(path))
 
     if fmt in ("sbml", "sbml_gz"):
-        # SBML ids are already SBML-style. Attach the true gene names,
-        # which COBRApy dropped, so every format carries them.
         for gid, label in sbml_gene_labels(path).items():
             if gid in model.genes:
                 model.genes.get_by_id(gid).notes["original_id"] = label
@@ -183,7 +174,7 @@ def load_models(model_dir, file_map=None, quiet=True):
 
 
 def model_summary(models):
-    """One row per model: sizes, objective and source format."""
+    """Summarizes model sizes, objective function, and source format."""
     rows = []
     for label, m in models.items():
         obj = [r.id for r in m.reactions if r.objective_coefficient != 0]

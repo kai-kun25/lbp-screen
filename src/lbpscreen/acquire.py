@@ -1,10 +1,6 @@
 """
 lbpscreen.acquire - check and verify downloaded AGORA2 models.
 
-Models are downloaded by hand from VMH. VMH names them
-<MicrobeID>_AGORA2_v2.01.xml, so files are matched by MicrobeID PREFIX,
-not exact name. Disease-agnostic: it only inspects files.
-
 Author: Francis John Raymundo
 """
 
@@ -44,7 +40,7 @@ def find_model_file(microbe_id, model_dir, fmt="sbml"):
 
 
 def check_downloads(microbe_ids, model_dir, fmt="sbml"):
-    """Which models are present in `model_dir`, their real filename and size."""
+    """Checks which models are present in `model_dir`, their real filename and size."""
     rows = []
     for m in microbe_ids:
         p = find_model_file(m, model_dir, fmt)       # resolve by prefix

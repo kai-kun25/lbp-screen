@@ -10,12 +10,7 @@ __all__ = ['assert_present', 'search_metabolites', 'reactions_containing', 'exch
 
 
 def assert_present(models, met_id, strain):
-    """Positive control. Raise if a known identifier is absent.
-
-    A substring search that finds nothing returns an empty result, not
-    an error. Pair every audit with this so a misspelled search term
-    fails loudly instead of looking like a true absence.
-    """
+    """Positive control. Raise if a known identifier is absent."""
     if strain not in models:
         raise KeyError(f"no model labelled {strain!r}")
     if met_id not in {x.id for x in models[strain].metabolites}:
@@ -42,12 +37,11 @@ def search_metabolites(models, substring):
 
 
 def reactions_containing(models, met_id_fragments):
-    """Reactions resolved by METABOLITE CONTENT, never by name.
+    """Searches for the reactions that involves a metabolite of interest.
 
     Reaction names are unreliable. AGORA2 names EX_dopa_e_ "Exchange of
     Dopamine" while EX_34dhphe_e_ carries levodopa. Filtering on names
-    or ids silently misclassifies both.
-    """
+    or IDs silently misclassifies both."""
     frags = [f.lower() for f in met_id_fragments]
     rows = []
     for label, m in models.items():
@@ -66,11 +60,9 @@ def reactions_containing(models, met_id_fragments):
 
 
 def exchange_audit(models, met_bases, suffix="_e"):
-    """Does each extracellular metabolite have an exchange reaction?
-
-    An extracellular metabolite with no exchange cannot cross the system
-    boundary, so the model can neither consume nor produce it.
-    """
+    """Checks if the extracellular metabolite have an exchange reaction.
+    It can be used to check if a particular metabolite can be consumed or produced by the model"""
+    
     rows = []
     for label, m in models.items():
         model_mets = {x.id for x in m.metabolites}

@@ -178,8 +178,7 @@ def essential_diet_components(model, diet, scale=1.0, aerobic=False):
 def growth_on_diets(models, diets, scale=1.0, aerobic=False):
     """Growth of every model on every diet. Each model is restored to its default
     bounds every after application of the diet. Rows represent the model strains. 
-    Columns represent each kind of diet applied.
-    diets: {diet_name: diet_dict}"""
+    Columns represent each kind of diet applied."""
     table = {}
     for diet_name, diet in diets.items():
         col = {}
@@ -195,18 +194,18 @@ def apply_gut_medium(model, diet, supplement=ESSENTIAL_NUTRIENTS, anaerobic=True
 
     Closes all uptakes, opens the diet items, adds the supplement, and
     (by default) blocks oxygen. Returns the diet items not in the model.
-    Modifies the model in place -- call inside `with model:` to undo it."""
+    Modifies the model in place - call inside `with model:` to undo it."""
     ids = set(r.id for r in model.reactions)
     for ex in model.exchanges:
-        ex.lower_bound = 0.0                             # close every uptake
-    missing = [rid for rid in diet if rid not in ids]    # diet items this model lacks
+        ex.lower_bound = 0.0
+    missing = [rid for rid in diet if rid not in ids]
     for rid, flux in diet.items():
         if rid in ids:
-            model.reactions.get_by_id(rid).lower_bound = -abs(flux)   # open diet uptake
+            model.reactions.get_by_id(rid).lower_bound = -abs(flux)
     if supplement:
         for rid, lb in supplement.items():
             if rid in ids:
-                model.reactions.get_by_id(rid).lower_bound = lb       # open supplement uptake
+                model.reactions.get_by_id(rid).lower_bound = lb
     if anaerobic and "EX_o2_e_" in ids:
-        model.reactions.get_by_id("EX_o2_e_").lower_bound = 0.0       # colon is anaerobic
+        model.reactions.get_by_id("EX_o2_e_").lower_bound = 0.0
     return missing
